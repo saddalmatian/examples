@@ -1,9 +1,9 @@
 // singleton.go — Singleton Pattern in Go
 //
 // Demonstrates three idiomatic approaches:
-// 1. sync.Once — the canonical thread-safe singleton in Go
+// 1. sync.OnceValues — canonical thread-safe singleton with error handling (Go 1.21+)
 // 2. Package-level variable (init function)
-// 3. sync.OnceValue (Go 1.21) — generic, value-returning singleton initializer
+// 3. sync.OnceValue — generic, value-returning singleton initializer
 package main
 
 import (
@@ -12,11 +12,15 @@ import (
 )
 
 // =============================================================================
-// Approach 1: sync.Once — canonical Go singleton
-// sync.Once.Do guarantees the function runs exactly once, even under concurrent
-// access. This is the idiomatic way to lazily initialize a shared resource.
+// Approach 1: sync.OnceValues — canonical Go singleton with error handling
+// sync.OnceValues (Go 1.21) runs the function exactly once and caches both
+// the value and any initialization error. Subsequent calls return the cached
+// (value, error) pair without re-running the function.
 // =============================================================================
 
+// DatabasePool fields are unexported intentionally — encapsulation is enforced
+// through the public Query method. Add getter methods (DSN(), MaxConns()) if
+// other packages need to inspect the fields directly.
 type DatabasePool struct {
 dsn      string
 maxConns int
@@ -26,22 +30,24 @@ func (p *DatabasePool) Query(sql string) string {
 return fmt.Sprintf("[pool:%s] %s", p.dsn, sql)
 }
 
-var (
-dbInstance *DatabasePool
-dbOnce     sync.Once
-)
-
-// GetDB returns the singleton database pool, initializing it on first call.
-func GetDB() *DatabasePool {
-dbOnce.Do(func() {
-// Expensive initialization happens only once
-dbInstance = &DatabasePool{
+// getDB is a function that returns (*DatabasePool, error) on every call,
+// but the constructor runs only once. Any initialization error is cached
+// and returned on all subsequent calls — callers must always check err.
+var getDB = sync.OnceValues(func() (*DatabasePool, error) {
+// In production this would dial a real database.
+// Returning an error here would prevent the pool from ever being used.
+pool := &DatabasePool{
 dsn:      "postgres://localhost:5432/appdb",
 maxConns: 10,
 }
 fmt.Println("DatabasePool initialized")
+return pool, nil
 })
-return dbInstance
+
+// GetDB returns the singleton database pool. err is non-nil only if
+// initialization failed; subsequent calls return the same (pool, err) pair.
+func GetDB() (*DatabasePool, error) {
+return getDB()
 }
 
 // =============================================================================
@@ -70,6 +76,7 @@ func GetLogger() *AppLogger { return logger }
 // =============================================================================
 // Approach 3: sync.OnceValue (Go 1.21)
 // Returns a function that computes and caches a value on first call.
+// Use when initialization cannot fail (no error return needed).
 // =============================================================================
 
 type Config struct {
@@ -91,10 +98,14 @@ Version: "1.0.0",
 // =============================================================================
 
 func main() {
-// Approach 1: sync.Once
-fmt.Println("=== sync.Once Singleton ===")
-db1 := GetDB()
-db2 := GetDB() // returns the already-initialized instance
+// Approach 1: sync.OnceValues with error handling
+fmt.Println("=== sync.OnceValues Singleton ===")
+db1, err := GetDB()
+if err != nil {
+fmt.Println("failed to get DB:", err)
+return
+}
+db2, _ := GetDB() // returns the already-initialized instance
 fmt.Println("Same pointer:", db1 == db2) // true
 fmt.Println(db1.Query("SELECT 1"))
 
@@ -104,7 +115,7 @@ for i := 0; i < 5; i++ {
 wg.Add(1)
 go func() {
 defer wg.Done()
-_ = GetDB() // all goroutines get the same instance
+_, _ = GetDB() // all goroutines get the same instance
 }()
 }
 wg.Wait()
