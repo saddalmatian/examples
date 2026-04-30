@@ -14,4 +14,4 @@ Go-specific best practices and idiomatic patterns.
 go run go_patterns.go
 ```
 
-Requires Go 1.21+. No external dependencies.
+Requires Go 1.18+. No external dependencies.
