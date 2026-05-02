@@ -1,51 +1,213 @@
 # Language Examples
 
-A well-organized collection of programming examples grouped by language, covering data structures, algorithms, design patterns, cloud SDK usage, tooling, and language-specific idioms.
+A practical collection of programming examples across **any programming language**, covering data structures, algorithms, design patterns, cloud SDK usage, tooling, and language idioms.
 
-## Purpose
+Each example is a self-contained **learning unit**:
 
-This repository serves as a practical reference for developers looking to learn or compare how common programming concepts are implemented across different languages.
+* runnable code
+* a concise README
+* a deep explanation file
 
-## Languages
-
-| Language | Data Structures | Algorithms | Patterns | Cloud | Tools | Idioms |
-|---|---|---|---|---|---|---|
-| [Python](./python/) | [→](./python/data-structures/) | [→](./python/algorithms/) | [→](./python/patterns/) | [→](./python/cloud/) | [→](./python/tools/) | [→](./python/idioms/) |
-| [JavaScript](./javascript/) | [→](./javascript/data-structures/) | [→](./javascript/algorithms/) | [→](./javascript/patterns/) | [→](./javascript/cloud/) | [→](./javascript/tools/) | [→](./javascript/idioms/) |
-| [TypeScript](./typescript/) | [→](./typescript/data-structures/) | [→](./typescript/algorithms/) | [→](./typescript/patterns/) | [→](./typescript/cloud/) | [→](./typescript/tools/) | [→](./typescript/idioms/) |
-| [Go](./go/) | [→](./go/data-structures/) | [→](./go/algorithms/) | [→](./go/patterns/) | [→](./go/cloud/) | [→](./go/tools/) | [→](./go/idioms/) |
-| [Rust](./rust/) | [→](./rust/data-structures/) | [→](./rust/algorithms/) | [→](./rust/patterns/) | [→](./rust/cloud/) | [→](./rust/tools/) | [→](./rust/idioms/) |
+---
 
 ## Repository Structure
 
 ```
-language-examples/
-├── python/
-│   ├── data-structures/
-│   ├── algorithms/
-│   ├── patterns/
-│   ├── cloud/
-│   ├── tools/
-│   └── idioms/
-├── javascript/
-│   └── ... (same subfolders)
-├── typescript/
-│   └── ... (same subfolders)
-├── go/
-│   └── ... (same subfolders)
-└── rust/
-    └── ... (same subfolders)
+<language>/<type>/<example>/
+├── README.md        — what it shows, when to use, how to run
+├── EXPLANATION.md   — deep dive: concept, flow, trade-offs
+└── main.*           — runnable entry file
 ```
 
-Each subfolder contains:
-- `README.md` — explains the concept and lists all examples
-- One or more runnable code files with inline comments
+---
 
-## Contribution Guidelines
+## Language Support
 
-- **One concept per folder**: keep each example focused on a single concept.
-- **README required**: every subfolder must have a `README.md` describing the examples.
-- **Runnable code**: every example must be executable. Include instructions in the README.
-- **Comments**: add inline comments to explain what each part of the code demonstrates.
-- **Consistency**: follow the existing folder and README structure when adding new examples.
-- **No external secrets**: cloud examples should use placeholder credentials or environment variables — never hardcode real credentials.
+This repository is **language-agnostic**.
+
+* Any programming language can be used
+* Language folders are created dynamically
+* Naming is normalized to lowercase (e.g. `python`, `java`, `csharp`)
+
+The system ensures:
+
+* consistent folder structure
+* correct entry file naming
+* appropriate tooling per language
+
+---
+
+## Example Types
+
+Examples are automatically categorized into:
+
+* `algorithms`
+* `data-structures`
+* `patterns`
+* `tools`
+* `cloud`
+* `idioms`
+
+Type is inferred — contributors do not need to choose it manually.
+
+---
+
+## Advanced Structure (Tools & Variants)
+
+For tools or multi-variant examples:
+
+```
+<language>/tools/<domain>/<focus>/
+```
+
+Example:
+
+```
+python/tools/kafka/high-throughput/
+```
+
+---
+
+## AI Skills
+
+This repository uses AI-powered skills to manage the full lifecycle of examples.
+
+---
+
+### `examples-create` — Generate a new example
+
+**When to use:** Add a new example.
+
+**Triggers:**
+
+* `"create a binary search example in python"`
+* `"add a Kafka retry consumer example in Go"`
+* `"/examples create"`
+
+**What it does:**
+
+1. Accepts **free-text language input** and context
+2. Normalizes language and creates folder if needed
+3. Infers example type automatically
+4. Generates structure and files
+5. Ensures consistency between README, code, and explanation
+
+**Output:**
+
+```
+<language>/<type>/<example>/
+├── README.md
+├── EXPLANATION.md
+└── main.*
+```
+
+---
+
+### `examples-test` — Add tests
+
+**When to use:** Validate correctness.
+
+**Triggers:**
+
+* `"add tests to python/patterns/solid"`
+* `"/examples test"`
+
+**What it does:**
+
+1. Requires folder path
+2. Asks for test types (`unit`, `integration`, etc.)
+3. Selects appropriate framework automatically
+4. Generates test files in the same folder
+5. Updates README with testing instructions
+
+---
+
+### `examples-benchmark` — Measure performance
+
+**When to use:** Analyze performance characteristics.
+
+**Triggers:**
+
+* `"benchmark this example"`
+* `"/examples benchmark"`
+
+**What it does:**
+
+1. Requires folder path
+
+2. Validates if the example is suitable for benchmarking
+
+3. Generates language-appropriate benchmark code
+
+4. Creates `BENCHMARK.md` with detailed analysis:
+
+   * what is measured
+   * how it works
+   * interpretation
+   * limitations
+
+5. Updates README with benchmark instructions
+
+---
+
+### `examples-cleanup` — Clean environment
+
+**When to use:** Reset after running examples.
+
+**Triggers:**
+
+* `"cleanup example"`
+* `"/examples cleanup"`
+
+**What it does:**
+
+* Stops servers
+* Removes containers
+* Cleans temporary files
+* Always safe and cross-platform
+
+---
+
+## Contributing
+
+Each pull request must contain exactly **one example**.
+
+---
+
+### Rules
+
+* One example per PR
+* Use `examples-create`
+* Code must be runnable
+* No secrets or credentials
+* Follow folder naming (kebab-case)
+
+---
+
+### Steps
+
+1. Fork repository
+2. Generate example using `examples-create`
+3. Run and verify
+4. Open PR
+
+---
+
+**Example PR title:**
+
+```
+add: python/algorithms/binary-search
+```
+
+---
+
+## Goal
+
+Build a repository that is:
+
+* Language-agnostic
+* Consistent
+* Runnable
+* Educational
+
+Not just examples — but **reusable learning units across any language**.
